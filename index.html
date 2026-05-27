@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>🧩 IP MATCH · Learn by Trying</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+        }
+        body {
+            background: linear-gradient(165deg, #eef2f9 0%, #dde4f0 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .game-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 60px 60px 40px 40px;
+            box-shadow: 0 25px 50px -10px rgba(0,20,50,0.3);
+            padding: 30px;
+            border: 2px solid rgba(255,255,255,0.5);
+        }
+        h1 {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-weight: 700;
+            font-size: 2.2rem;
+            color: #13294b;
+            flex-wrap: wrap;
+        }
+        h1 .badge {
+            background: #28436b;
+            color: white;
+            font-size: 0.9rem;
+            padding: 6px 20px;
+            border-radius: 60px;
+        }
+        .instruction-panel {
+            background: #ffffffd6;
+            border-radius: 40px;
+            padding: 18px 25px;
+            margin: 20px 0;
+            border: 2px solid white;
+        }
+        .instruction-panel p {
+            margin: 5px 0;
+            color: #17345c;
+        }
+        .game-layout {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+        }
+        .examples-col {
+            flex: 1.4;
+            min-width: 280px;
+            background: #ffffffcf;
+            border-radius: 40px;
+            padding: 20px;
+        }
+        .examples-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .examples-header h2 { font-size: 1.5rem; color: #172f50; }
+        .example-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 550px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+        .example-card {
+            background: white;
+            border-radius: 20px;
+            padding: 12px 16px;
+            border-left: 8px solid;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: 0.1s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .example-card.selected {
+            background: #e0ecff;
+            transform: scale(1.01);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border: 2px solid #4A90E2;
+        }
+        .example-card.placed {
+            opacity: 0.5;
+            background: #e0e0e0;
+            text-decoration: line-through;
+            cursor: default;
+        }
+        .card-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+        .card-icon { font-size: 1.5rem; }
+        .categories-col {
+            flex: 1;
+            min-width: 280px;
+            background: #ffffffcf;
+            border-radius: 40px;
+            padding: 20px;
+        }
+        .categories-col h2 { font-size: 1.5rem; color: #172f50; margin-bottom: 15px; }
+        .category-block {
+            background: #e5edf9;
+            border-radius: 20px;
+            margin-bottom: 18px;
+            padding: 12px 15px;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .category-block.selected-cat {
+            background: #d0e2ff;
+            border: 2px solid #4A90E2;
+        }
+        .cat-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .cat-label {
+            background: #1b3455;
+            color: white;
+            font-size: 0.7rem;
+            padding: 3px 12px;
+            border-radius: 30px;
+        }
+        .dropzone {
+            min-height: 70px;
+            background: #f4f9ff;
+            border-radius: 16px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .match-item {
+            background: white;
+            border-radius: 30px;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: space-between;
+            border-left: 6px solid;
+            font-size: 0.85rem;
+        }
+        .move-back-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            padding: 4px 12px;
+            font-size: 0.7rem;
+            cursor: pointer;
+        }
+        .empty-message {
+            color: #6a85a3;
+            text-align: center;
+            padding: 12px;
+            font-style: italic;
+            font-size: 0.8rem;
+        }
+        .footer-actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            background: white;
+            border: 2px solid #1e3d68;
+            padding: 10px 28px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .btn-primary {
+            background: #1e3d68;
+            color: white;
+        }
+        .btn-primary:hover { background: #0e2a4a; transform: translateY(-2px); }
+        .btn-secondary:hover { background: #e0e8f5; transform: translateY(-2px); }
+        .feedback {
+            margin-top: 20px;
+            padding: 12px;
+            background: white;
+            border-radius: 40px;
+            text-align: center;
+            font-weight: 500;
+        }
+        .score-badge {
+            background: linear-gradient(135deg, #4A90E2, #2ECC71);
+            color: white;
+            padding: 15px;
+            border-radius: 30px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .badge {
+            display: inline-block;
+            padding: 5px 16px;
+            border-radius: 30px;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+        .badge-learner { background: #F39C12; color: white; }
+        .badge-apprentice { background: #3498DB; color: white; }
+        .badge-master { background: #2ECC71; color: white; }
+        .results-panel {
+            background: white;
+            border-radius: 30px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        .feedback-item {
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85rem;
+        }
+        .feedback-correct { background: #e8f8f0; border-left: 5px solid #2ECC71; }
+        .feedback-wrong { background: #fee; border-left: 5px solid #e74c3c; }
+        @media (max-width: 800px) {
+            .game-container { padding: 15px; }
+            h1 { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <h1>⚖️ IP MATCH <span class="badge">tap · try · learn · new order each game</span></h1>
+    <div class="instruction-panel">
+        <p>📋 <strong>How to play:</strong></p>
+        <p>1️⃣ <strong>Tap</strong> an example (it will highlight blue). 2️⃣ <strong>Tap</strong> any category to move it there (wrong answers are allowed — that is how you learn!).</p>
+        <p>3️⃣ Made a mistake? Tap the <strong>red "move back"</strong> button. 4️⃣ Click <strong>✅ Submit & Score</strong> to see your results and learn from your answers.</p>
+        <p>🔄 <strong>Play again and the examples will appear in a different order!</strong> No memorisation — just real learning.</p>
+    </div>
+
+    <div class="game-layout">
+        <div class="examples-col">
+            <div class="examples-header">
+                <h2>📦 Examples to classify</h2>
+                <button class="btn-secondary" id="resetExamplesBtn" style="padding: 6px 18px;">↻ Reset placed</button>
+            </div>
+            <div class="example-grid" id="exampleGrid"></div>
+        </div>
+
+        <div class="categories-col">
+            <h2>🏷️ Categories (tap to move selected example)</h2>
+            <div class="category-block" data-category="Patent">
+                <div class="cat-title">🔬 Patent <span class="cat-label">inventions, processes</span></div>
+                <div class="dropzone" id="dropPatent"></div>
+            </div>
+            <div class="category-block" data-category="Copyright">
+                <div class="cat-title">📖 Copyright <span class="cat-label">literature, music, art</span></div>
+                <div class="dropzone" id="dropCopyright"></div>
+            </div>
+            <div class="category-block" data-category="Trademark">
+                <div class="cat-title">™️ Trademark <span class="cat-label">logos, slogans, names</span></div>
+                <div class="dropzone" id="dropTrademark"></div>
+            </div>
+            <div class="category-block" data-category="Trade Secret">
+                <div class="cat-title">🤫 Trade Secret <span class="cat-label">confidential formulas</span></div>
+                <div class="dropzone" id="dropTradeSecret"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-actions">
+        <button class="btn btn-primary" id="submitBtn">✅ Submit & Score</button>
+        <button class="btn btn-secondary" id="resetAllBtn">⟲ Full Reset (New Order)</button>
+    </div>
+    <div class="feedback" id="feedbackMsg"></div>
+    <div id="resultsPanel" style="display: none;"></div>
+</div>
+
+<script>
+    // ----- MASTER DATA (unchanged, used to create shuffled copies) -----
+    const masterExamples = [
+        { id: 0, text: "A company's secret manufacturing process for a new type of eco-friendly plastic.", correct: "Trade Secret", icon: "♻️" },
+        { id: 1, text: "A newly designed medical device that improves blood circulation.", correct: "Patent", icon: "🫀" },
+        { id: 2, text: "The name and logo of a popular sports brand.", correct: "Trademark", icon: "🏅" },
+        { id: 3, text: "A novel written and published by an author.", correct: "Copyright", icon: "📚" },
+        { id: 4, text: "The formula a bakery uses to make its unique soft bread.", correct: "Trade Secret", icon: "🥐" },
+        { id: 5, text: "Source code for a revolutionary encryption algorithm kept confidential by a tech startup.", correct: "Trade Secret", icon: "🔐" },
+        { id: 6, text: "A new type of drone propeller that reduces noise by 40%.", correct: "Patent", icon: "🚁" },
+        { id: 7, text: "The distinctive jingle used in a car brand's television commercials.", correct: "Trademark", icon: "🎵" },
+        { id: 8, text: "A collection of poems published in a limited edition.", correct: "Copyright", icon: "🖋️" },
+        { id: 9, text: "A confidential list of suppliers and client discounts used by a coffee roaster.", correct: "Trade Secret", icon: "☕" }
+    ];
+
+    const categoryColors = {
+        "Patent": "#c4452b",
+        "Copyright": "#2d7a5c",
+        "Trademark": "#b4518b",
+        "Trade Secret": "#b9853a"
+    };
+
+    // Current game state (uses a SHUFFLED copy of masterExamples)
+    let currentExamples = [];
+    let matches = { "Patent": [], "Copyright": [], "Trademark": [], "Trade Secret": [] };
+    let placedIds = new Set();
+    let selectedId = null;
+
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    function resetGameState() {
+        // Create a SHUFFLED copy of masterExamples
+        currentExamples = shuffleArray([...masterExamples]);
+        matches = { "Patent": [], "Copyright": [], "Trademark": [], "Trade Secret": [] };
+        placedIds.clear();
+        selectedId = null;
+    }
+
+    function getColor(cat) { return categoryColors[cat] || "#3f6190"; }
+
+    // Render examples (left side) from currentExamples (shuffled order)
+    function renderExamples() {
+        const container = document.getElementById('exampleGrid');
+        container.innerHTML = '';
+        const unplaced = currentExamples.filter(ex => !placedIds.has(ex.id));
+        if (unplaced.length === 0) {
+            container.innerHTML = '<div style="background:#e2ebf6; border-radius:30px; padding:30px; text-align:center;">🎯 All examples placed! Click Submit to see your score.</div>';
+            return;
+        }
+        unplaced.forEach(ex => {
+            const card = document.createElement('div');
+            card.className = `example-card ${selectedId === ex.id ? 'selected' : ''}`;
+            card.style.borderLeftColor = getColor(ex.correct);
+            card.innerHTML = `
+                <div class="card-left">
+                    <span class="card-icon">${ex.icon}</span>
+                    <span style="font-size:0.85rem;">${ex.text}</span>
+                </div>
+                <div style="font-size:0.65rem; color:#888;">tap to select</div>
+            `;
+            card.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (placedIds.has(ex.id)) return;
+                selectedId = ex.id;
+                renderExamples();
+                renderCategories();
+            });
+            container.appendChild(card);
+        });
+    }
+
+    // Render categories (right side)
+    function renderCategories() {
+        const zones = {
+            "Patent": "dropPatent",
+            "Copyright": "dropCopyright",
+            "Trademark": "dropTrademark",
+            "Trade Secret": "dropTradeSecret"
+        };
+        for (let cat in zones) {
+            const zone = document.getElementById(zones[cat]);
+            zone.innerHTML = '';
+            if (matches[cat].length === 0) {
+                zone.innerHTML = '<div class="empty-message">⬇️ drop zone (empty)</div>';
+            } else {
+                matches[cat].forEach(exId => {
+                    const ex = currentExamples.find(e => e.id === exId);
+                    if (!ex) return;
+                    const item = document.createElement('div');
+                    item.className = 'match-item';
+                    item.style.borderLeftColor = getColor(cat);
+                    item.innerHTML = `
+                        <span style="font-size:1.2rem;">${ex.icon}</span>
+                        <span style="flex:1; font-size:0.8rem;">${ex.text.length > 50 ? ex.text.substring(0, 47) + '…' : ex.text}</span>
+                        <button class="move-back-btn" data-id="${ex.id}" data-category="${cat}">↩️ move back</button>
+                    `;
+                    zone.appendChild(item);
+                });
+            }
+        }
+
+        // Move back buttons
+        document.querySelectorAll('.move-back-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const id = parseInt(btn.dataset.id);
+                const fromCat = btn.dataset.category;
+                matches[fromCat] = matches[fromCat].filter(i => i !== id);
+                placedIds.delete(id);
+                selectedId = null;
+                renderExamples();
+                renderCategories();
+                document.getElementById('feedbackMsg').innerHTML = '';
+                document.getElementById('resultsPanel').style.display = 'none';
+            });
+        });
+    }
+
+    // Set up category click handlers (allow ANY placement for learning)
+    function setupCategoryHandlers() {
+        document.querySelectorAll('.category-block').forEach(block => {
+            const newBlock = block.cloneNode(true);
+            block.parentNode.replaceChild(newBlock, block);
+            newBlock.addEventListener('click', (e) => {
+                if (e.target.classList.contains('move-back-btn')) return;
+                const cat = newBlock.dataset.category;
+                if (selectedId !== null && !placedIds.has(selectedId)) {
+                    const ex = currentExamples.find(e => e.id === selectedId);
+                    if (ex) {
+                        // Allow ANY placement - no blocking wrong answers
+                        matches[cat].push(selectedId);
+                        placedIds.add(selectedId);
+                        selectedId = null;
+                        renderExamples();
+                        renderCategories();
+                        // Show gentle feedback for wrong answers (learning moment)
+                        if (ex.correct !== cat) {
+                            document.getElementById('feedbackMsg').innerHTML = `📖 "${ex.text}" belongs to ${ex.correct}, not ${cat}. That is okay! You can move it back and try again.`;
+                            setTimeout(() => {
+                                if (document.getElementById('feedbackMsg').innerHTML.includes("belongs to")) {
+                                    document.getElementById('feedbackMsg').innerHTML = '';
+                                }
+                            }, 3500);
+                        } else {
+                            document.getElementById('feedbackMsg').innerHTML = `✅ Correct! "${ex.text}" belongs to ${cat}. Good job!`;
+                            setTimeout(() => {
+                                if (document.getElementById('feedbackMsg').innerHTML.includes("Correct")) {
+                                    document.getElementById('feedbackMsg').innerHTML = '';
+                                }
+                            }, 2000);
+                        }
+                    }
+                }
+            });
+        });
+    }
+
+    // Submit and calculate score
+    function submitScore() {
+        let correctCount = 0;
+        let feedbackList = [];
+        
+        for (let cat in matches) {
+            matches[cat].forEach(id => {
+                const ex = currentExamples.find(e => e.id === id);
+                if (ex) {
+                    const isCorrect = (ex.correct === cat);
+                    if (isCorrect) correctCount++;
+                    feedbackList.push({ ...ex, userCategory: cat, isCorrect: isCorrect });
+                }
+            });
+        }
+        
+        const unplaced = currentExamples.filter(ex => !placedIds.has(ex.id));
+        unplaced.forEach(ex => {
+            feedbackList.push({ ...ex, userCategory: "Not placed", isCorrect: false });
+        });
+
+        const score = correctCount;
+        const total = currentExamples.length;
+        const percentage = (score / total) * 100;
+        let badge, badgeClass, message;
+        
+        if (percentage < 50) {
+            badge = "🌱 IP Learner";
+            badgeClass = "badge-learner";
+            message = "Good start! Review the feedback below and try again. Every expert was once a beginner.";
+        } else if (percentage < 80) {
+            badge = "📜 IP Apprentice";
+            badgeClass = "badge-apprentice";
+            message = "Nice work! You have a solid foundation. Play again to become a master!";
+        } else {
+            badge = "🏆 IP Master";
+            badgeClass = "badge-master";
+            message = "Excellent! You really understand the different types of intellectual property.";
+        }
+
+        const resultsPanel = document.getElementById('resultsPanel');
+        resultsPanel.style.display = 'block';
+        resultsPanel.innerHTML = `
+            <div class="results-panel">
+                <div class="score-badge">
+                    <div style="font-size: 1.8em; font-weight: bold;">${score} / ${total}</div>
+                    <div>${Math.round(percentage)}%</div>
+                    <div class="badge ${badgeClass}">${badge}</div>
+                    <div style="margin-top: 8px;">💡 ${message}</div>
+                </div>
+                <h3>📋 Detailed Feedback (Learn from your answers)</h3>
+                ${feedbackList.map(item => `
+                    <div class="feedback-item ${item.isCorrect ? 'feedback-correct' : 'feedback-wrong'}">
+                        <span><strong>${item.icon}</strong> ${item.text.length > 70 ? item.text.substring(0, 67) + '…' : item.text}</span>
+                        <span>Your choice: ${item.userCategory}</span>
+                        <span>Correct: ${item.correct}</span>
+                        <span>${item.isCorrect ? '✅' : '❌'}</span>
+                    </div>
+                `).join('')}
+                <button class="btn btn-secondary" id="playAgainBtn" style="margin-top: 15px; width:100%;">🎮 Play Again (New Order)</button>
+            </div>
+        `;
+        
+        document.getElementById('playAgainBtn').addEventListener('click', () => {
+            fullReset();
+        });
+    }
+
+    function fullReset() {
+        resetGameState();      // Shuffles currentExamples
+        matches = { "Patent": [], "Copyright": [], "Trademark": [], "Trade Secret": [] };
+        placedIds.clear();
+        selectedId = null;
+        renderExamples();
+        renderCategories();
+        setupCategoryHandlers();
+        document.getElementById('feedbackMsg').innerHTML = '';
+        document.getElementById('resultsPanel').style.display = 'none';
+    }
+
+    function resetExamplesOnly() {
+        matches = { "Patent": [], "Copyright": [], "Trademark": [], "Trade Secret": [] };
+        placedIds.clear();
+        selectedId = null;
+        renderExamples();
+        renderCategories();
+        setupCategoryHandlers();
+        document.getElementById('feedbackMsg').innerHTML = '';
+        document.getElementById('resultsPanel').style.display = 'none';
+    }
+
+    // Event listeners
+    document.getElementById('submitBtn').addEventListener('click', submitScore);
+    document.getElementById('resetAllBtn').addEventListener('click', fullReset);
+    document.getElementById('resetExamplesBtn').addEventListener('click', resetExamplesOnly);
+
+    // Initialise game with SHUFFLED order
+    resetGameState();
+    renderExamples();
+    renderCategories();
+    setupCategoryHandlers();
+</script>
+</body>
+</html>
